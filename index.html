@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BILLIE EILISH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #080808;
+      --near-black: #0d0d0d;
+      --green: #b5ff3f;
+      --green-dim: #7ab82a;
+      --green-glow: rgba(181, 255, 63, 0.15);
+      --white: #f0ede8;
+      --muted: #6b6b6b;
+      --border: rgba(181, 255, 63, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CURSOR ── */
+    .cursor {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: difference;
+    }
+    .cursor.expand { width: 40px; height: 40px; background: var(--green); }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.035;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2rem 4rem;
+      mix-blend-mode: normal;
+    }
+    nav::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, var(--black) 0%, transparent 100%);
+      z-index: -1;
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--green); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      padding: 8rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(181,255,63,0.06) 0%, transparent 70%);
+    }
+
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 1s 0.3s forwards;
+    }
+
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(5rem, 18vw, 16rem);
+      font-weight: 700;
+      line-height: 0.85;
+      letter-spacing: -0.02em;
+      position: relative;
+      opacity: 0;
+      animation: fadeUp 1s 0.5s forwards;
+    }
+    .hero-name span { display: block; }
+    .hero-name .first { color: var(--white); }
+    .hero-name .last {
+      color: transparent;
+      -webkit-text-stroke: 1px var(--green);
+    }
+
+    /* Glitch effect on last name */
+    .glitch-wrap { position: relative; display: block; }
+    .glitch-wrap::before,
+    .glitch-wrap::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--green);
+    }
+    .glitch-wrap::before {
+      clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+      animation: glitch-top 4s infinite;
+      color: rgba(181,255,63,0.5);
+      -webkit-text-stroke: 0;
+    }
+    .glitch-wrap::after {
+      clip-path: polygon(0 55%, 100% 55%, 100% 75%, 0 75%);
+      animation: glitch-bot 4s 0.5s infinite;
+      color: rgba(255,63,181,0.3);
+      -webkit-text-stroke: 0;
+    }
+
+    @keyframes glitch-top {
+      0%, 90%, 100% { transform: none; opacity: 0; }
+      91% { transform: translateX(-4px); opacity: 1; }
+      93% { transform: translateX(4px); opacity: 1; }
+      95% { transform: translateX(-2px); opacity: 1; }
+      97% { transform: none; opacity: 0; }
+    }
+    @keyframes glitch-bot {
+      0%, 85%, 100% { transform: none; opacity: 0; }
+      86% { transform: translateX(5px); opacity: 1; }
+      88% { transform: translateX(-3px); opacity: 1; }
+      90% { transform: none; opacity: 0; }
+    }
+
+    .hero-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      color: var(--muted);
+      margin-top: 2.5rem;
+      letter-spacing: 0.05em;
+      opacity: 0;
+      animation: fadeUp 1s 0.8s forwards;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 1s 1.2s forwards;
+    }
+    .hero-scroll span {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, var(--green), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.1); }
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: 8rem 4rem; max-width: 1400px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 1rem;
+    }
+
+    /* ── BIO ── */
+    #bio {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8rem;
+      align-items: center;
+      max-width: 1400px;
+    }
+
+    .bio-text h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 2rem;
+    }
+    .bio-text h2 em { font-style: italic; color: var(--green); }
+
+    .bio-text p {
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: rgba(240, 237, 232, 0.65);
+      margin-bottom: 1.5rem;
+    }
+
+    .bio-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 3rem;
+    }
+    .stat {
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      background: rgba(181, 255, 63, 0.02);
+    }
+    .stat .num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: var(--green);
+      line-height: 1;
+    }
+    .stat .label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    .bio-visual {
+      position: relative;
+      height: 600px;
+    }
+    .bio-frame {
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--border);
+      background: var(--near-black);
+      overflow: hidden;
+    }
+    .bio-frame-inner {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(ellipse 80% 80% at 40% 60%, rgba(181,255,63,0.1) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 80% 20%, rgba(63,181,255,0.05) 0%, transparent 60%),
+        var(--near-black);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 3rem;
+    }
+    .bio-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.4rem;
+      line-height: 1.5;
+      color: var(--white);
+      border-left: 2px solid var(--green);
+      padding-left: 1.5rem;
+    }
+    .bio-quote cite {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-top: 1rem;
+      font-style: normal;
+    }
+    .decorative-circles {
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 120px; height: 120px;
+    }
+    .decorative-circles circle {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 0.5;
+      animation: rotateSlow 20s linear infinite;
+      transform-origin: 60px 60px;
+    }
+    .decorative-circles circle:nth-child(2) {
+      stroke: rgba(181,255,63,0.3);
+      animation-duration: 30s;
+      animation-direction: reverse;
+    }
+    @keyframes rotateSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── ALBUMS ── */
+    #albums { border-top: 1px solid var(--border); }
+
+    .albums-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 5rem;
+    }
+    .albums-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.1;
+    }
+
+    .albums-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+
+    .album-card {
+      position: relative;
+      aspect-ratio: 1;
+      background: var(--near-black);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: none;
+      transition: border-color 0.3s;
+    }
+    .album-card:hover { border-color: var(--green); }
+
+    .album-color {
+      position: absolute;
+      inset: 0;
+      transition: opacity 0.4s;
+    }
+    .album-card:hover .album-color { opacity: 0.7; }
+
+    .album-info {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem;
+      background: linear-gradient(to top, rgba(8,8,8,0.9) 0%, transparent 60%);
+    }
+
+    .album-year {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: var(--green);
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+    .album-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .album-tracks {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+      letter-spacing: 0.1em;
+    }
+
+    .album-hover-line {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--green);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .album-card:hover .album-hover-line { transform: scaleX(1); }
+
+    /* ── AWARDS ── */
+    #awards {
+      border-top: 1px solid var(--border);
+      max-width: 1400px;
+    }
+
+    .awards-intro {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8rem;
+      align-items: start;
+      margin-bottom: 5rem;
+    }
+    .awards-intro h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.1;
+      position: sticky;
+      top: 8rem;
+    }
+    .awards-intro p {
+      font-size: 1.05rem;
+      line-height: 1.9;
+      color: rgba(240,237,232,0.65);
+      padding-top: 0.5rem;
+    }
+
+    .awards-list { display: flex; flex-direction: column; gap: 0; }
+    .award-item {
+      display: grid;
+      grid-template-columns: 120px 1fr 100px;
+      gap: 2rem;
+      align-items: center;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+    .award-item:hover { padding-left: 1rem; border-bottom-color: var(--green); }
+    .award-item:first-child { border-top: 1px solid var(--border); }
+    .award-year {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      color: var(--green);
+    }
+    .award-name {
+      font-size: 0.85rem;
+      color: var(--white);
+      letter-spacing: 0.02em;
+    }
+    .award-event {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* ── VIBE ── */
+    #vibe {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      max-width: 1400px;
+    }
+
+    #vibe h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 8vw, 8rem);
+      font-weight: 300;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    #vibe h2 em { font-style: italic; color: var(--green); }
+
+    .vibe-sub {
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5rem;
+    }
+
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 0;
+      margin-bottom: 5rem;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 3rem;
+      animation: marquee 20s linear infinite;
+      width: max-content;
+    }
+    .marquee-item {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .marquee-item span { color: var(--green); margin: 0 1rem; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .era-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .era-card {
+      padding: 3rem 2.5rem;
+      border: 1px solid var(--border);
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .era-card:hover { border-color: var(--green); }
+    .era-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .era-card:hover::before { opacity: 1; }
+    .era-card.e1 { background: linear-gradient(135deg, rgba(181,255,63,0.03), transparent); }
+    .era-card.e1::before { background: rgba(181,255,63,0.04); }
+    .era-card.e2 { background: linear-gradient(135deg, rgba(63,181,255,0.03), transparent); }
+    .era-card.e2::before { background: rgba(63,181,255,0.04); }
+    .era-card.e3 { background: linear-gradient(135deg, rgba(255,63,181,0.03), transparent); }
+    .era-card.e3::before { background: rgba(255,63,181,0.04); }
+    .era-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 5rem;
+      font-weight: 700;
+      line-height: 1;
+      color: rgba(255,255,255,0.04);
+      position: absolute;
+      top: 1rem; right: 1.5rem;
+    }
+    .era-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 1rem;
+    }
+    .era-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+    .era-desc {
+      font-size: 0.82rem;
+      line-height: 1.8;
+      color: rgba(240,237,232,0.55);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: 0.2em;
+    }
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--green); }
+    .footer-copy {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.5rem 2rem; }
+      .nav-links { display: none; }
+      section { padding: 5rem 2rem; }
+      #bio { grid-template-columns: 1fr; gap: 4rem; }
+      .bio-visual { height: 400px; }
+      .albums-grid { grid-template-columns: repeat(2, 1fr); }
+      .awards-intro { grid-template-columns: 1fr; gap: 2rem; }
+      .awards-intro h2 { position: static; }
+      .era-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 2rem; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-logo">B·E</div>
+    <ul class="nav-links">
+      <li><a href="#bio">About</a></li>
+      <li><a href="#albums">Discography</a></li>
+      <li><a href="#awards">Awards</a></li>
+      <li><a href="#vibe">Eras</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <p class="hero-eyebrow">Born to Make You Feel</p>
+    <h1 class="hero-name">
+      <span class="first">BILLIE</span>
+      <span class="last">
+        <span class="glitch-wrap" data-text="EILISH">EILISH</span>
+      </span>
+    </h1>
+    <p class="hero-tagline">"I want to be great at what I do — I want to do it my way."</p>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- Bio -->
+  <section id="bio">
+    <div class="bio-text reveal">
+      <p class="section-label">About</p>
+      <h2>The voice of <em>a generation</em></h2>
+      <p>
+        Born Billie Eilish Pirate Baird O'Connell on December 18, 2001 in Los Angeles, California, she grew up in Highland Park with music woven into her childhood. Her mother Maggie Baird and brother Finneas O'Connell — her lifelong collaborator — shaped her sound from the very beginning.
+      </p>
+      <p>
+        At 13, she recorded "Ocean Eyes" in her brother's bedroom. Within months it became a phenomenon. She was still in middle school. What followed was one of the most staggering rises in modern pop history — ending with five Grammy wins in one night at age 18, becoming the youngest artist to win all four major categories.
+      </p>
+      <p>
+        Her sound defies genre: whispered confessions over trap bass, orchestral swells into bedroom pop, cinematic themes alongside viral earworms. She is singular.
+      </p>
+      <div class="bio-stats">
+        <div class="stat"><div class="num">7</div><div class="label">Grammy Awards</div></div>
+        <div class="stat"><div class="num">100M+</div><div class="label">Monthly Listeners</div></div>
+        <div class="stat"><div class="num">4</div><div class="label">Studio Albums</div></div>
+        <div class="stat"><div class="num">2001</div><div class="label">Born in L.A.</div></div>
+      </div>
+    </div>
+    <div class="bio-visual reveal">
+      <div class="bio-frame">
+        <div class="bio-frame-inner">
+          <blockquote class="bio-quote">
+            "I've always done whatever I want and always been exactly who I am."
+            <cite>— Billie Eilish</cite>
+          </blockquote>
+        </div>
+      </div>
+      <svg class="decorative-circles" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="55"/>
+        <circle cx="60" cy="60" r="40"/>
+        <circle cx="60" cy="60" r="25"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Albums -->
+  <section id="albums">
+    <div class="albums-header reveal">
+      <div>
+        <p class="section-label">Discography</p>
+        <h2>Four albums.<br>One vision.</h2>
+      </div>
+    </div>
+    <div class="albums-grid reveal">
+
+      <div class="album-card">
+        <div class="album-color" style="background: linear-gradient(135deg, #1a2a1a 0%, #0d1a0d 100%);"></div>
+        <div class="album-info">
+          <div class="album-year">2019</div>
+          <div class="album-title">WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?</div>
+          <div class="album-tracks">14 tracks · Bad Guy · Bury a Friend</div>
+        </div>
+        <div class="album-hover-line"></div>
+      </div>
+
+      <div class="album-card">
+        <div class="album-color" style="background: linear-gradient(135deg, #1a1a2a 0%, #0d0d1a 100%);"></div>
+        <div class="album-info">
+          <div class="album-year">2021</div>
+          <div class="album-title">Happier Than Ever</div>
+          <div class="album-tracks">16 tracks · Happier Than Ever · NDA</div>
+        </div>
+        <div class="album-hover-line"></div>
+      </div>
+
+      <div class="album-card">
+        <div class="album-color" style="background: linear-gradient(135deg, #2a1a10 0%, #1a0d08 100%);"></div>
+        <div class="album-info">
+          <div class="album-year">2023</div>
+          <div class="album-title">the great impersonator EP</div>
+          <div class="album-tracks">Live session · atmospheric</div>
+        </div>
+        <div class="album-hover-line"></div>
+      </div>
+
+      <div class="album-card">
+        <div class="album-color" style="background: linear-gradient(135deg, #1a1510 0%, #0d0e08 100%);"></div>
+        <div class="album-info">
+          <div class="album-year">2024</div>
+          <div class="album-title">HIT ME HARD AND SOFT</div>
+          <div class="album-tracks">10 tracks · BIRDS OF A FEATHER · Lunch</div>
+        </div>
+        <div class="album-hover-line"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Awards -->
+  <section id="awards">
+    <div class="awards-intro reveal">
+      <h2>Recognition</h2>
+      <p>
+        Seven Grammy Awards. Two Academy Awards. Two Golden Globes. A James Bond theme. She has rewritten what it means to succeed — entirely on her own terms, in her own aesthetic universe. No compromise. No committee. Just Billie.
+      </p>
+    </div>
+    <div class="awards-list reveal">
+      <div class="award-item">
+        <div class="award-year">2020</div>
+        <div class="award-name">Record of the Year — "Bad Guy"</div>
+        <div class="award-event">Grammy Awards</div>
+      </div>
+      <div class="award-item">
+        <div class="award-year">2020</div>
+        <div class="award-name">Album of the Year — WWAFAWDWG?</div>
+        <div class="award-event">Grammy Awards</div>
+      </div>
+      <div class="award-item">
+        <div class="award-year">2020</div>
+        <div class="award-name">Best New Artist</div>
+        <div class="award-event">Grammy Awards</div>
+      </div>
+      <div class="award-item">
+        <div class="award-year">2022</div>
+        <div class="award-name">Best Original Song — "No Time to Die"</div>
+        <div class="award-event">Academy Awards</div>
+      </div>
+      <div class="award-item">
+        <div class="award-year">2022</div>
+        <div class="award-name">Best Original Song — "No Time to Die"</div>
+        <div class="award-event">Golden Globes</div>
+      </div>
+      <div class="award-item">
+        <div class="award-year">2025</div>
+        <div class="award-name">Best Original Song — "What Was I Made For?"</div>
+        <div class="award-event">Academy Awards</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vibe / Eras -->
+  <section id="vibe">
+    <div class="reveal">
+      <p class="section-label">Eras</p>
+      <h2>Dark. Raw. <em>Free.</em></h2>
+      <p class="vibe-sub">Three chapters of becoming</p>
+    </div>
+
+    <div class="marquee-wrap">
+      <div class="marquee-track">
+        <span class="marquee-item">Ocean Eyes <span>✦</span></span>
+        <span class="marquee-item">Bad Guy <span>✦</span></span>
+        <span class="marquee-item">Bury a Friend <span>✦</span></span>
+        <span class="marquee-item">Happier Than Ever <span>✦</span></span>
+        <span class="marquee-item">NDA <span>✦</span></span>
+        <span class="marquee-item">No Time to Die <span>✦</span></span>
+        <span class="marquee-item">What Was I Made For? <span>✦</span></span>
+        <span class="marquee-item">Birds of a Feather <span>✦</span></span>
+        <span class="marquee-item">Lunch <span>✦</span></span>
+        <!-- Duplicate for seamless loop -->
+        <span class="marquee-item">Ocean Eyes <span>✦</span></span>
+        <span class="marquee-item">Bad Guy <span>✦</span></span>
+        <span class="marquee-item">Bury a Friend <span>✦</span></span>
+        <span class="marquee-item">Happier Than Ever <span>✦</span></span>
+        <span class="marquee-item">NDA <span>✦</span></span>
+        <span class="marquee-item">No Time to Die <span>✦</span></span>
+        <span class="marquee-item">What Was I Made For? <span>✦</span></span>
+        <span class="marquee-item">Birds of a Feather <span>✦</span></span>
+        <span class="marquee-item">Lunch <span>✦</span></span>
+      </div>
+    </div>
+
+    <div class="era-grid reveal">
+      <div class="era-card e1">
+        <div class="era-num">01</div>
+        <div class="era-tag">2016 – 2019</div>
+        <div class="era-title">The Bedroom Era</div>
+        <div class="era-desc">A teenager recording in her brother's room, building a mythology in the dark. Oversized clothes, green roots, whispered lyrics about nightmares. She was reinventing pop while the world watched.</div>
+      </div>
+      <div class="era-card e2">
+        <div class="era-num">02</div>
+        <div class="era-tag">2020 – 2022</div>
+        <div class="era-title">The Reckoning Era</div>
+        <div class="era-desc">Platinum blonde, pin-up aesthetics, and the most emotionally honest album of her career. Happier Than Ever arrived as a statement: she knew exactly who she was, and who she wasn't.</div>
+      </div>
+      <div class="era-card e3">
+        <div class="era-num">03</div>
+        <div class="era-tag">2023 – Present</div>
+        <div class="era-title">The Freedom Era</div>
+        <div class="era-desc">Hit Me Hard and Soft. The most nakedly joyful and heartbroken work of her life. She sounds free. She sounds like she won. She sounds like Billie Eilish — finally, completely, and without apology.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-logo">BILLIE EILISH</div>
+    <div class="footer-links">
+      <a href="https://www.billieeilish.com" target="_blank">Official Site</a>
+      <a href="https://open.spotify.com/artist/6qqNVTkY8uBg9cP3Jd7DAH" target="_blank">Spotify</a>
+      <a href="https://www.instagram.com/billieeilish/" target="_blank">Instagram</a>
+    </div>
+    <div class="footer-copy">© 2024 Fan Site — Not affiliated with Billie Eilish</div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+    document.querySelectorAll('a, .album-card, .era-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 100);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
